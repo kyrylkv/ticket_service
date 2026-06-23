@@ -8,7 +8,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.models import User
 from django.http import HttpResponseBadRequest
 from django.views.decorators.cache import cache_page
-
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import login
 
 # 1. КАТАЛОГ КОНЦЕРТІВ (з базовим пошуком)
 @cache_page(60 * 15)  # Кешуємо сторінку на 15 хвилин
@@ -32,7 +33,7 @@ def concert_detail(request, concert_id):
 
 # 3. ФУНКЦІЯ БРОНЮВАННЯ МІСЦЯ (з вимогами Concurrency та таймером)
 @csrf_exempt
-# @login_required
+@login_required # Тепер сюди пустить тільки авторизованих
 def book_seat(request, seat_id):
     if request.method == 'POST':
         with transaction.atomic():
@@ -45,18 +46,15 @@ def book_seat(request, seat_id):
                 seat.status = 'reserved'
                 seat.save()
 
-                # ЛАЙФХАК ДЛЯ ТЕСТУ: Якщо юзер анонімний (бот), беремо першого юзера з БД (адміна)
-                current_user = request.user if request.user.is_authenticated else User.objects.first()
-
+                # Створюємо бронь на реального юзера
                 Booking.objects.create(
-                    user=current_user,
+                    user=request.user,
                     seat=seat,
                     status='active'
                 )
                 return redirect('concert_detail', concert_id=seat.concert.id)
             else:
-                return HttpResponseBadRequest("Місце вже заброньовано (коректна відмова)")
-                
+                return HttpResponseBadRequest("Місце вже заброньовано")
     return redirect('concert_list')
 
 # 4. ЗАГЛУШКА ОПЛАТИ (Вимога ТЗ)
@@ -92,3 +90,14 @@ def user_profile(request):
                     booking.seat.save()
                     
     return render(request, 'tickets/profile.html', {'bookings': bookings})
+
+def register(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)  # Автоматично логінимо після реєстрації
+            return redirect('concert_list')
+    else:
+        form = UserCreationForm()
+    return render(request, 'registration/register.html', {'form': form})
