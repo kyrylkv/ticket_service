@@ -12,7 +12,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
 
 # 1. КАТАЛОГ КОНЦЕРТІВ (з базовим пошуком)
-@cache_page(60 * 15)  # Кешуємо сторінку на 15 хвилин
+#@cache_page(60 * 15)  # Кешуємо сторінку на 15 хвилин
 def concert_list(request):
     query = request.GET.get('q', '')  # Отримуємо пошуковий запит
     if query:
