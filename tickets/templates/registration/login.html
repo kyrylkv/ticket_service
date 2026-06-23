@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Вхід в систему</title>
+</head>
+<body>
+    <h2>Увійти в особистий кабінет</h2>
+    
+    {% if form.errors %}
+        <p style="color: red;">Неправильний логін або пароль. Спробуйте ще раз.</p>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Увійти</button>
+    </form>
+    
+    <br>
+    <a href="{% url 'concert_list' %}">Повернутися до каталогу</a> | 
+    <a href="{% url 'register' %}">Немає акаунту? Зареєструватися</a>
+</body>
+</html>
