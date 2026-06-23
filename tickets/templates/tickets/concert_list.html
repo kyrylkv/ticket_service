@@ -4,6 +4,24 @@
     <title>Каталог концертів</title>
 </head>
 <body>
+
+    <div style="text-align: right; margin-bottom: 20px;">
+    {% if user.is_authenticated %}
+        <p>Привіт, {{ user.username }}! 
+           <a href="{% url 'user_profile' %}">Мій кабінет</a> | 
+           <form action="{% url 'logout' %}" method="post" style="display:inline;">
+               {% csrf_token %}
+               <button type="submit">Вийти</button>
+           </form>
+        </p>
+    {% else %}
+        <p>
+           <a href="{% url 'login' %}">Увійти</a> | 
+           <a href="{% url 'register' %}">Зареєструватися</a>
+        </p>
+    {% endif %}
+</div>
+
     <h1>Каталог доступних концертів</h1>
     
     <form method="GET" action="">
