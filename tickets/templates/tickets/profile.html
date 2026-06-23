@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Мій кабінет</title>
+</head>
+<body>
+    <a href="{% url 'concert_list' %}"><- До каталогу</a>
+    <h1>Історія твоїх бронювань та покупок</h1>
+    
+    <ul>
+        {% for booking in bookings %}
+            <li>
+                Концерт: <strong>{{ booking.seat.concert.title }}</strong> | 
+                Ряд {{ booking.seat.row }}, Місце {{ booking.seat.number }} | 
+                Статус: <strong>{{ booking.get_status_display }}</strong>
+                
+                {% if booking.status == 'active' and not booking.is_expired %}
+                    <form method="POST" action="{% url 'pay_booking' booking.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" style="background-color: gold;">Оплатити (Заглушка)</button>
+                    </form>
+                {% endif %}
+            </li>
+            <hr>
+        {% empty %}
+            <li>У вас ще немає бронювань.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

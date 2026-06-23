@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ concert.title }}</title>
+</head>
+<body>
+    <a href="{% url 'concert_list' %}"><- Назад до каталогу</a> | 
+    {% if user.is_authenticated %}
+        Вітаємо, {{ user.username }}! | <a href="{% url 'user_profile' %}">Особистий кабінет</a>
+    {% else %}
+        <a href="/admin/login/?next={{ request.path }}">Увійти для бронювання</a>
+    {% endif %}
+
+    <h1>{{ concert.title }}</h1>
+    <h3>Виконавець: {{ concert.artist }}</h3>
+    <p><strong>Дата:</strong> {{ concert.date }}</p>
+
+    <h2>Виберіть місце у залі:</h2>
+    <div style="display: grid; grid-template-columns: repeat(10, 80px); gap: 10px;">
+        {% for seat in seats %}
+            <div style="border: 1px solid black; padding: 5px; text-align: center; 
+                        background-color: {% if seat.status == 'free' %}lightgreen{% elif seat.status == 'reserved' %}orange{% else %}lightcoral{% endif %};">
+                Р{{ seat.row }} М{{ seat.number }} <br>
+                {{ seat.price }} грн <br>
+                
+                {% if seat.status == 'free' and user.is_authenticated %}
+                    <form method="POST" action="{% url 'book_seat' seat.id %}">
+                        {% csrf_token %}
+                        <button type="submit" style="font-size: 10px;">Бронювати</button>
+                    </form>
+                {% elif seat.status == 'reserved' %}
+                    <span style="font-size: 10px; color: gray;">Бронь</span>
+                {% elif seat.status == 'paid' %}
+                    <span style="font-size: 10px; color: white;">Куплено</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

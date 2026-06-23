@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  # Наша доросла база даних PostgreSQL
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_DB: tickets_db
+      POSTGRES_USER: ticket_user
+      POSTGRES_PASSWORD: ticket_password
+    ports:
+      - "5432:5432"
+
+  # Наш кеш Redis
+  redis:
+    image: redis:7
+    restart: always
+    ports:
+      - "6379:6379"
