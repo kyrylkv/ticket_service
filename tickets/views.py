@@ -12,16 +12,30 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
 
 # 1. КАТАЛОГ КОНЦЕРТІВ (з базовим пошуком)
-#@cache_page(60 * 15)  # Кешуємо сторінку на 15 хвилин
+# @cache_page(60 * 15) # Поки що закоментовано для розробки
 def concert_list(request):
-    query = request.GET.get('q', '')  # Отримуємо пошуковий запит
+    query = request.GET.get('q', '')
+    category_filter = request.GET.get('category', '') # Ловимо категорію з URL
+
+    # Беремо всі концерти
+    concerts = Concert.objects.all()
+
+    # Фільтр по пошуку
     if query:
-        # Фільтруємо концерти за назвою або виконавцем
-        concerts = Concert.objects.filter(title__icontains=query) | Concert.objects.filter(artist__icontains=query)
-    else:
-        concerts = Concert.objects.all()
+        concerts = concerts.filter(title__icontains=query)
     
-    return render(request, 'tickets/concert_list.html', {'concerts': concerts, 'query': query})
+    # Фільтр по категорії
+    if category_filter:
+        concerts = concerts.filter(category=category_filter)
+
+    # Окремо дістаємо ТОП події (наприклад, перші 3)
+    top_concerts = Concert.objects.filter(is_top=True)[:3]
+
+    return render(request, 'concert_list.html', {
+        'concerts': concerts,
+        'top_concerts': top_concerts,
+        'query': query,
+    })
 
 # 2. СТОРІНКА КОНЦЕРТУ З ВИБОРОМ МІСЦЬ
 def concert_detail(request, concert_id):

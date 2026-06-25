@@ -13,6 +13,16 @@ class Concert(models.Model):
 
     def __str__(self):
         return f"{self.title} - {self.artist}"
+    
+    CATEGORY_CHOICES = [
+        ('music', '🎵 Музичний концерт'),
+        ('standup', '🎤 Стендап'),
+        ('theater', '🎭 Театр'),
+        ('festival', '🎪 Фестиваль'),
+    ]
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='music', verbose_name='Категорія')
+    is_top = models.BooleanField(default=False, verbose_name='ТОП подія')
+    is_selling_fast = models.BooleanField(default=False, verbose_name='Мало квитків (FOMO)')
 
 
 # 2. SCHEDULE: Місця в залі на конкретний концерт

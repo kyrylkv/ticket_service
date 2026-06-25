@@ -20,7 +20,7 @@
            <a href="{% url 'register' %}">Зареєструватися</a>
         </p>
     {% endif %}
-</div>
+    </div>
 
     <h1>Каталог доступних концертів</h1>
     
@@ -30,10 +30,42 @@
     </form>
     <br>
 
+    <div style="margin-bottom: 20px; padding: 10px; background-color: #f0f0f0; border-radius: 5px;">
+        <strong>Категорії:</strong>
+        <a href="{% url 'concert_list' %}">Всі події</a> |
+        <a href="?category=music">🎵 Музика</a> |
+        <a href="?category=standup">🎤 Стендап</a> |
+        <a href="?category=theater">🎭 Театр</a> |
+        <a href="?category=festival">🎪 Фестивалі</a>
+    </div>
+
+    {% if top_concerts %}
+        <h2>🔥 ТОП ПОДІЇ</h2>
+        <div style="display: flex; gap: 15px; margin-bottom: 30px;">
+            {% for top in top_concerts %}
+                <div style="border: 2px solid #ff9800; padding: 15px; border-radius: 8px; width: 200px; background-color: #fff9f0;">
+                    <strong><a href="{% url 'concert_detail' top.id %}">{{ top.title }}</a></strong><br>
+                    <small>{{ top.artist }}</small><br>
+                    {% if top.is_selling_fast %}
+                        <span style="color: red; font-size: 12px; font-weight: bold;">🔥 Залишилося мало квитків!</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        <hr>
+    {% endif %}
+
+    <h2>Усі доступні події</h2>
     <ul>
         {% for concert in concerts %}
             <li>
-                <strong><a href="{% url 'concert_detail' concert.id %}">{{ concert.title }}</a></strong> — {{ concert.artist }} <br>
+                <strong><a href="{% url 'concert_detail' concert.id %}">{{ concert.title }}</a></strong> — {{ concert.artist }} 
+                
+                {% if concert.is_selling_fast %}
+                    <span style="color: red; font-size: 12px; font-weight: bold; margin-left: 10px;">🔥 Розкуповують!</span>
+                {% endif %}
+                
+                <br>
                 Дата: {{ concert.date }} | Місце: {{ concert.location }}
             </li>
             <hr>
