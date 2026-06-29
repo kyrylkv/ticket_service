@@ -15,7 +15,7 @@ export const options = {
 
 export default function () {
   // ТУТ ВКАЖИ СВІЙ URL ТА ID МІСЦЯ
-  const url = 'http://54.205.214.74:8000/concerts/1/152/';
+  const url = 'http://54.205.214.74:8000/book/152/';
   
   // Відправляємо POST-запит
   const res = http.post(url);
