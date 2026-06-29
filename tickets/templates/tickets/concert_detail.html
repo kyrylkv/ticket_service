@@ -8,7 +8,7 @@
     {% if user.is_authenticated %}
         Вітаємо, {{ user.username }}! | <a href="{% url 'user_profile' %}">Особистий кабінет</a>
     {% else %}
-        <a href="{% url 'login' %}?next={{ request.path }}">Увійти для бронювання</a>
+        <a href="{% url 'login' %}">Увійти для бронювання</a>
     {% endif %}
 
     <h1>{{ concert.title }}</h1>
