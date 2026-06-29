@@ -47,7 +47,7 @@ def concert_detail(request, concert_id):
 
 # 3. ФУНКЦІЯ БРОНЮВАННЯ МІСЦЯ (з вимогами Concurrency та таймером)
 @csrf_exempt
-@login_required # Тепер сюди пустить тільки авторизованих
+# @login_required # Тепер сюди пустить тільки авторизованих
 def book_seat(request, seat_id):
     if request.method == 'POST':
         with transaction.atomic():
