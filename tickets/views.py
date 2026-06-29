@@ -46,7 +46,7 @@ def concert_detail(request, concert_id):
 
 # 3. функція бронювання
 @csrf_exempt
-@login_required 
+@login_required(login_url='/login/') 
 def book_seat(request, seat_id):
     if request.method == 'POST':
         with transaction.atomic():
@@ -70,7 +70,7 @@ def book_seat(request, seat_id):
     return redirect('concert_list')
 
 # 4. заглушка оплати
-@login_required
+@login_required(login_url='/login/')
 def pay_booking(request, booking_id):
     booking = get_object_or_404(Booking, id=booking_id, user=request.user)
     
