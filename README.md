@@ -89,7 +89,7 @@
 
 <img width="1067" height="356" alt="image" src="https://github.com/user-attachments/assets/9d7a9c76-4158-4c9b-aa56-8b5b5e8101e8" />
 
-<img width="1067" height="356" alt="image" src="https://github.com/user-attachments/assets/0da1862a-bead-4849-8562-b581cbe3c9c5" />
+<img width="978" height="234" alt="image" src="https://github.com/user-attachments/assets/272663c7-b7d8-4830-840c-d097a9036129" />
 
 Загальна кількість запитів: 5139
 
