@@ -47,24 +47,22 @@ def concert_detail(request, concert_id):
 
 # 3. ФУНКЦІЯ БРОНЮВАННЯ МІСЦЯ (з вимогами Concurrency та таймером)
 @csrf_exempt
-# @login_required # Тепер сюди пустить тільки авторизованих
 def book_seat(request, seat_id):
     if request.method == 'POST':
         with transaction.atomic():
-            try:
-                seat = Seat.objects.select_for_update().get(id=seat_id)
-            except Seat.DoesNotExist:
-                return HttpResponseBadRequest("Місце не існує")
-
-            if seat.status == 'free':
+            # Блокуємо рядок
+            seat = Seat.objects.select_for_update().get(id=seat_id)
+            
+            # Перевіряємо статус (припустимо, у тебе в БД "FREE")
+            if seat.status.upper() == 'FREE':
                 seat.status = 'reserved'
                 seat.save()
 
-                current_user = request.user if request.user.is_authenticated else User.objects.get(id=1)
+                # ЯКЩО користувач не залогінений, беремо першого з бази (id=1)
+                user = request.user if request.user.is_authenticated else User.objects.get(id=1)
 
-                # Створюємо бронь на реального юзера
                 Booking.objects.create(
-                    user=request.user,
+                    user=user, 
                     seat=seat,
                     status='active'
                 )
