@@ -60,6 +60,8 @@ def book_seat(request, seat_id):
                 seat.status = 'reserved'
                 seat.save()
 
+                current_user = request.user if request.user.is_authenticated else User.objects.get(id=1)
+
                 # Створюємо бронь на реального юзера
                 Booking.objects.create(
                     user=request.user,
