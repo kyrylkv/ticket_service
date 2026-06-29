@@ -135,3 +135,4 @@ CSRF_TRUSTED_ORIGINS = ['http://54.205.214.74:8000']
 
 LOGIN_REDIRECT_URL = 'concert_list'
 LOGOUT_REDIRECT_URL = 'concert_list'
+LOGIN_URL = 'login'
