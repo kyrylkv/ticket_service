@@ -10,26 +10,24 @@ from django.http import HttpResponseBadRequest
 from django.views.decorators.cache import cache_page
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
-from django.http import HttpResponse, HttpResponseBadRequest
 
-# 1. КАТАЛОГ КОНЦЕРТІВ (з базовим пошуком)
-# @cache_page(60 * 15) # Поки що закоментовано для розробки
+# 1. Каталог концертів
+@cache_page(60 * 15) 
 def concert_list(request):
     query = request.GET.get('q', '')
-    category_filter = request.GET.get('category', '') # Ловимо категорію з URL
-
-    # Беремо всі концерти
+    category_filter = request.GET.get('category', '') 
+    
     concerts = Concert.objects.all()
 
-    # Фільтр по пошуку
+    
     if query:
         concerts = concerts.filter(title__icontains=query)
     
-    # Фільтр по категорії
+    
     if category_filter:
         concerts = concerts.filter(category=category_filter)
 
-    # Окремо дістаємо ТОП події (наприклад, перші 3)
+    
     top_concerts = Concert.objects.filter(is_top=True)[:3]
 
     return render(request, 'concert_list.html', {
@@ -38,17 +36,17 @@ def concert_list(request):
         'query': query,
     })
 
-# 2. СТОРІНКА КОНЦЕРТУ З ВИБОРОМ МІСЦЬ
+# 2. Сторінка концерту з вибором місць 
 def concert_detail(request, concert_id):
     concert = get_object_or_404(Concert, id=concert_id)
-    # Дістаємо всі місця цього концерту, відсортовані за рядами та номерами
+
     seats = Seat.objects.filter(concert=concert).order_by('row', 'number')
     
     return render(request, 'tickets/concert_detail.html', {'concert': concert, 'seats': seats})
 
-# 3. ФУНКЦІЯ БРОНЮВАННЯ МІСЦЯ (з вимогами Concurrency та таймером)
+# 3. функція бронювання
 @csrf_exempt
-# @login_required # Тепер сюди пустить тільки авторизованих
+@login_required 
 def book_seat(request, seat_id):
     if request.method == 'POST':
         with transaction.atomic():
@@ -61,9 +59,6 @@ def book_seat(request, seat_id):
                 seat.status = 'reserved'
                 seat.save()
 
-                current_user = request.user if request.user.is_authenticated else User.objects.get(id=1)
-
-                # Створюємо бронь на реального юзера
                 Booking.objects.create(
                     user=request.user,
                     seat=seat,
@@ -74,12 +69,11 @@ def book_seat(request, seat_id):
                 return HttpResponseBadRequest("Місце вже заброньовано")
     return redirect('concert_list')
 
-# 4. ЗАГЛУШКА ОПЛАТИ (Вимога ТЗ)
+# 4. заглушка оплати
 @login_required
 def pay_booking(request, booking_id):
     booking = get_object_or_404(Booking, id=booking_id, user=request.user)
     
-    # Якщо бронь ще активна і 10 хвилин не пройшли
     if not booking.is_expired() and booking.status == 'active':
         with transaction.atomic():
             booking.status = 'paid'
@@ -89,14 +83,14 @@ def pay_booking(request, booking_id):
             seat.status = 'paid'
             seat.save()
             
-    return redirect('user_profile') # Перенаправляємо в кабінет
+    return redirect('user_profile') 
 
-# 5. ОСОБИСТИЙ КАБІНЕТ З ІСТОРІЄЮ ПОКУПОК
+# 5. Особистий кабінет з історію покупок
 @login_required
 def user_profile(request):
     bookings = Booking.objects.filter(user=request.user).order_by('-created_at')
     
-    # Перед виведенням перевіримо, чи не згоріли якісь броні за 10 хвилин
+    
     for booking in bookings:
         if booking.is_expired():
             with transaction.atomic():
@@ -113,7 +107,7 @@ def register(request):
         form = UserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)  # Автоматично логінимо після реєстрації
+            login(request, user)  
             return redirect('concert_list')
     else:
         form = UserCreationForm()
