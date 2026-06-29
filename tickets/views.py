@@ -10,6 +10,7 @@ from django.http import HttpResponseBadRequest
 from django.views.decorators.cache import cache_page
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
+from django.http import HttpResponse, HttpResponseBadRequest
 
 # 1. КАТАЛОГ КОНЦЕРТІВ (з базовим пошуком)
 # @cache_page(60 * 15) # Поки що закоментовано для розробки
@@ -48,28 +49,28 @@ def concert_detail(request, concert_id):
 # 3. ФУНКЦІЯ БРОНЮВАННЯ МІСЦЯ (з вимогами Concurrency та таймером)
 @csrf_exempt
 def book_seat(request, seat_id):
-    if request.method == 'POST':
-        with transaction.atomic():
-            # Блокуємо рядок
+    # Пряме блокування і зміна
+    with transaction.atomic():
+        try:
+            # select_for_update() блокує саме цей рядок для інших транзакцій
             seat = Seat.objects.select_for_update().get(id=seat_id)
             
-            # Перевіряємо статус (припустимо, у тебе в БД "FREE")
-            if seat.status.upper() == 'FREE':
+            # Якщо статус "free" (враховуй регістр у своїй БД!)
+            if seat.status.lower() == 'free':
                 seat.status = 'reserved'
                 seat.save()
-
-                # ЯКЩО користувач не залогінений, беремо першого з бази (id=1)
-                user = request.user if request.user.is_authenticated else User.objects.get(id=1)
-
+                
+                # Прив'язуємо до адміна (id=1), щоб не було помилок з анонімом
                 Booking.objects.create(
-                    user=user, 
+                    user=User.objects.get(id=1),
                     seat=seat,
                     status='active'
                 )
-                return redirect('concert_detail', concert_id=seat.concert.id)
+                return HttpResponse("OK", status=200)
             else:
-                return HttpResponseBadRequest("Місце вже заброньовано")
-    return redirect('concert_list')
+                return HttpResponse("Busy", status=400)
+        except Exception as e:
+            return HttpResponse(str(e), status=500)
 
 # 4. ЗАГЛУШКА ОПЛАТИ (Вимога ТЗ)
 @login_required
