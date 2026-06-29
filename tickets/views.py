@@ -48,29 +48,31 @@ def concert_detail(request, concert_id):
 
 # 3. ФУНКЦІЯ БРОНЮВАННЯ МІСЦЯ (з вимогами Concurrency та таймером)
 @csrf_exempt
+# @login_required # Тепер сюди пустить тільки авторизованих
 def book_seat(request, seat_id):
-    # Пряме блокування і зміна
-    with transaction.atomic():
-        try:
-            # select_for_update() блокує саме цей рядок для інших транзакцій
-            seat = Seat.objects.select_for_update().get(id=seat_id)
-            
-            # Якщо статус "free" (враховуй регістр у своїй БД!)
-            if seat.status.lower() == 'free':
+    if request.method == 'POST':
+        with transaction.atomic():
+            try:
+                seat = Seat.objects.select_for_update().get(id=seat_id)
+            except Seat.DoesNotExist:
+                return HttpResponseBadRequest("Місце не існує")
+
+            if seat.status == 'free':
                 seat.status = 'reserved'
                 seat.save()
-                
-                # Прив'язуємо до адміна (id=1), щоб не було помилок з анонімом
+
+                current_user = request.user if request.user.is_authenticated else User.objects.get(id=1)
+
+                # Створюємо бронь на реального юзера
                 Booking.objects.create(
-                    user=User.objects.get(id=1),
+                    user=request.user,
                     seat=seat,
                     status='active'
                 )
-                return HttpResponse("OK", status=200)
+                return redirect('concert_detail', concert_id=seat.concert.id)
             else:
-                return HttpResponse("Busy", status=400)
-        except Exception as e:
-            return HttpResponse(str(e), status=500)
+                return HttpResponseBadRequest("Місце вже заброньовано")
+    return redirect('concert_list')
 
 # 4. ЗАГЛУШКА ОПЛАТИ (Вимога ТЗ)
 @login_required
