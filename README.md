@@ -83,7 +83,13 @@
 
 Графіки навантаження (RPS та час відповіді):
 
+<img width="954" height="637" alt="image" src="https://github.com/user-attachments/assets/12fca64f-2ad4-4fb4-94c8-202865a8a2b3" />
+
 Загальна статистика тестування:
+
+<img width="1067" height="356" alt="image" src="https://github.com/user-attachments/assets/9d7a9c76-4158-4c9b-aa56-8b5b5e8101e8" />
+
+<img width="1067" height="356" alt="image" src="https://github.com/user-attachments/assets/0da1862a-bead-4849-8562-b581cbe3c9c5" />
 
 Загальна кількість запитів: 5139
 
@@ -99,5 +105,6 @@
    FROM tickets_seat 
    WHERE id = 1;
    ```
+<img width="344" height="72" alt="image" src="https://github.com/user-attachments/assets/05bc535c-edc3-4880-9c55-a15c1cfc08d1" />
 
 Результат: Запит повертає рівно один рядок зі статусом місця reserved, що доводить абсолютну цілісність даних при навантаженні у понад 160 RPS. Ніхто інший не зміг перезаписати цей статус.
